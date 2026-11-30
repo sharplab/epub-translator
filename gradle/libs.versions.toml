@@ -1,5 +1,5 @@
 [versions]
-deeplJava = "1.18.0"
+deeplJava = "2.0.0"
 quarkus = "4.0.1"
 kotlin = "2.4.21"
 
