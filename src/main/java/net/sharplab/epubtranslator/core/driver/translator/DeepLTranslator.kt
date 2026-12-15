@@ -1,19 +1,20 @@
 package net.sharplab.epubtranslator.core.driver.translator
 
+import com.deepl.api.DeepLClient
+import com.deepl.api.DeepLClientOptions
 import com.deepl.api.DeepLException
+import com.deepl.api.TagHandlingMode
 import com.deepl.api.TextResult
 import com.deepl.api.TextTranslationOptions
-import com.deepl.api.TranslatorOptions
 import net.sharplab.epubtranslator.core.service.EPubTranslatorServiceImpl
 
 class DeepLTranslator(apiEndpoint: String, apiKey: String) : Translator {
 
-    private val deepLApi : com.deepl.api.Translator;
+    private val deepLApi : DeepLClient;
 
     init {
-        val translatorOptions = TranslatorOptions()
-        translatorOptions.serverUrl = apiEndpoint
-        deepLApi = com.deepl.api.Translator(apiKey,translatorOptions)
+        val clientOptions = DeepLClientOptions().setServerUrl(apiEndpoint)
+        deepLApi = DeepLClient(apiKey, clientOptions)
     }
 
     override fun translate(texts: List<String>, srcLang: String, dstLang: String): List<String> {
@@ -23,9 +24,9 @@ class DeepLTranslator(apiEndpoint: String, apiKey: String) : Translator {
         val translations: List<TextResult>
         try {
             val textTranslatorOptions = TextTranslationOptions()
-            textTranslatorOptions.nonSplittingTags = EPubTranslatorServiceImpl.INLINE_ELEMENT_NAMES
-            textTranslatorOptions.ignoreTags = IGNORE_ELEMENT_NAMES
-            textTranslatorOptions.tagHandling = "xml"
+                .setNonSplittingTags(EPubTranslatorServiceImpl.INLINE_ELEMENT_NAMES)
+                .setIgnoreTags(IGNORE_ELEMENT_NAMES)
+                .setTagHandling(TagHandlingMode.Xml)
             translations = deepLApi.translateText(texts, srcLang, dstLang, textTranslatorOptions)
         } catch (e: DeepLException) {
             throw DeepLTranslatorException("DeepL error is thrown", e)
